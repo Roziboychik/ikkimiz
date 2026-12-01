@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ikkimiz uchun</title>
+<style>
+:root {
+  --bg: #fff5f7;
+  --card: #ffffff;
+  --text: #3b2330;
+  --muted: #8a6b78;
+  --accent: #e11d6a;
+  --accent2: #fb7185;
+  --theirs: #fde7ee;
+  --border: #f5d0dc;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+h1 { font-size: 1.6rem; text-align: center; margin: 12px 0 6px; }
+.sub { text-align: center; color: var(--muted); margin-bottom: 26px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.btn:hover { opacity: 0.92; }
+.btn.alt { background: transparent; color: var(--accent); }
+.btn.small { width: auto; display: inline-block; padding: 10px 18px; }
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  background: #fff;
+  color: var(--text);
+  margin-top: 10px;
+}
+input:focus { outline: 2px solid var(--accent2); }
+.code {
+  font-size: 2.6rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 18px 0 6px;
+}
+.hint { text-align: center; color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+.err { color: #be123c; font-size: 0.92rem; min-height: 20px; margin-top: 8px; text-align: center; }
+.hidden { display: none !important; }
+
+#chatView { flex: 1; display: flex; flex-direction: column; }
+.chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  gap: 10px;
+}
+.chat-head .room { color: var(--muted); font-size: 0.9rem; }
+.chat-head .room b { color: var(--accent); }
+#log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+  min-height: 320px;
+  max-height: 62vh;
+}
+.msg {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 16px;
+  font-size: 0.98rem;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.msg small { display: block; font-size: 0.72rem; opacity: 0.75; margin-bottom: 2px; }
+.mine { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.theirs { align-self: flex-start; background: var(--theirs); color: var(--text); border-bottom-left-radius: 4px; }
+.empty { text-align: center; color: var(--muted); margin: auto; }
+.sendrow { display: flex; gap: 8px; margin-top: 12px; padding-bottom: 8px; }
+.sendrow input { margin-top: 0; flex: 1; }
+.sendrow button {
+  width: auto;
+  margin-top: 0;
+  padding: 13px 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Bosh sahifa -->
+  <div id="home">
+    <h1>Ikkimiz uchun</h1>
+    <p class="sub">Faqat ikkingiz uchun maxfiy suhbat xonasi</p>
+    <div class="card">
+      <button class="btn" id="btnNew">1-odam: yangi xona yaratish</button>
+      <button class="btn alt" id="btnJoin">2-odam: raqam bilan kirish</button>
+    </div>
+  </div>
+
+  <!-- 1-odam: ro'yxatdan o'tish va raqam olish -->
+  <div id="createView" class="hidden">
+    <h1>Yangi xona</h1>
+    <p class="sub">Ismingizni kiriting va raqamni oling</p>
+    <div class="card">
+      <input id="name1" placeholder="Ismingiz" maxlength="20">
+      <button class="btn" id="makeRoom">Raqam olish</button>
+      <div id="codeBox" class="hidden">
+        <div class="code" id="codeText"></div>
+        <p class="hint">Bu raqamni sevgan insoningizga ayting</p>
+        <button class="btn" id="enterAsCreator">Suhbatga o'tish</button>
+      </div>
+      <div class="err" id="err1"></div>
+    </div>
+    <button class="btn alt" id="back1">Orqaga</button>
+  </div>
+
+  <!-- 2-odam: raqam bilan kirish -->
+  <div id="joinView" class="hidden">
+    <h1>Xonaga kirish</h1>
+    <p class="sub">Sizga berilgan raqamni kiriting</p>
+    <div class="card">
+      <input id="name2" placeholder="Ismingiz" maxlength="20">
+      <input id="code2" placeholder="4 xonali raqam" maxlength="4" inputmode="numeric">
+      <button class="btn" id="joinRoom">Kirish</button>
+      <div class="err" id="err2"></div>
+    </div>
+    <button class="btn alt" id="back2">Orqaga</button>
+  </div>
+
+  <!-- Suhbat oynasi -->
+  <div id="chatView" class="hidden">
+    <div class="chat-head">
+      <div class="room">Xona: <b id="roomCode"></b> &middot; <span id="me"></span></div>
+      <button class="btn small alt" id="leave">Chiqish</button>
+    </div>
+    <div id="log"></div>
+    <div class="err" id="chatErr"></div>
+    <div class="sendrow">
+      <input id="msg" placeholder="Xabar yozing..." maxlength="500" autocomplete="off">
+      <button id="sendBtn">Yuborish</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== 1-QADAM: Supabase'dan olgan ikki qiymatni shu yerga qo'ying =====
+const SUPABASE_URL = "https://cbuwntbogwajwndszyfe.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nOel3PEXxBwoKOeR2ecm4w_sd6DWVOM";
+// ======================================================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let code = "";
+let myName = "";
+let channel = null;
+let seen = new Set();
+const $ = id => document.getElementById(id);
+
+function show(id) {
+  ["home", "createView", "joinView", "chatView"].forEach(v => $(v).classList.toggle("hidden", v !== id));
+}
+
+async function makeRoom() {
+  $("err1").textContent = "";
+  const name = $("name1").value.trim();
+  if (!name) { $("err1").textContent = "Ismingizni kiriting"; return; }
+  let c = "";
+  for (let i = 0; i < 20; i++) {
+    c = String(Math.floor(1000 + Math.random() * 9000));
+    const { data } = await sb.from("rooms").select("code").eq("code", c).maybeSingle();
+    if (!data) break;
+  }
+  const { error } = await sb.from("rooms").insert({ code: c, creator: name });
+  if (error) { $("err1").textContent = "Xato: " + error.message; return; }
+  code = c;
+  myName = name;
+  $("codeText").textContent = c;
+  $("codeBox").classList.remove("hidden");
+}
+
+async function joinRoom() {
+  $("err2").textContent = "";
+  const name = $("name2").value.trim();
+  const c = $("code2").value.trim();
+  if (!name) { $("err2").textContent = "Ismingizni kiriting"; return; }
+  if (!/^\d{4}$/.test(c)) { $("err2").textContent = "To'g'ri 4 xonali raqam kiriting"; return; }
+  const { data, error } = await sb.from("rooms").select("code").eq("code", c).maybeSingle();
+  if (error) { $("err2").textContent = "Xato: " + error.message; return; }
+  if (!data) { $("err2").textContent = "Bunday raqamli xona topilmadi"; return; }
+  code = c;
+  myName = name;
+  openChat();
+}
+
+async function openChat() {
+  show("chatView");
+  $("roomCode").textContent = code;
+  $("me").textContent = myName;
+  $("chatErr").textContent = "";
+  $("log").textContent = "";
+  seen = new Set();
+
+  const { data, error } = await sb.from("messages")
+    .select("id,from_name,text")
+    .eq("room_code", code)
+    .order("id", { ascending: true })
+    .limit(500);
+  if (error) { $("chatErr").textContent = "Xabarlarni yuklashda xato"; }
+  else { (data || []).forEach(addMsg); }
+  if (!$("log").querySelector(".msg")) showEmpty();
+
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel("room-" + code)
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "messages", filter: "room_code=eq." + code },
+      payload => addMsg(payload.new))
+    .subscribe();
+}
+
+function showEmpty() {
+  const log = $("log");
+  if (log.querySelector(".msg") || log.querySelector(".empty")) return;
+  const p = document.createElement("p");
+  p.className = "empty";
+  p.textContent = "Hali xabar yo'q. Birinchi bo'lib yozing";
+  log.appendChild(p);
+}
+
+function addMsg(m) {
+  if (seen.has(m.id)) return;
+  seen.add(m.id);
+  const log = $("log");
+  const empty = log.querySelector(".empty");
+  if (empty) empty.remove();
+  const d = document.createElement("div");
+  d.className = "msg " + (m.from_name === myName ? "mine" : "theirs");
+  const s = document.createElement("small");
+  s.textContent = m.from_name || "";
+  const t = document.createElement("span");
+  t.textContent = m.text || "";
+  d.append(s, t);
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function send() {
+  const input = $("msg");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  const { error } = await sb.from("messages").insert({ room_code: code, from_name: myName, text });
+  if (error) {
+    $("chatErr").textContent = "Xabar yuborilmadi, qayta urinib ko'ring";
+    input.value = text;
+  }
+}
+
+function leave() {
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  code = "";
+  show("home");
+}
+
+$("btnNew").onclick = () => show("createView");
+$("btnJoin").onclick = () => show("joinView");
+$("back1").onclick = () => show("home");
+$("back2").onclick = () => show("home");
+$("makeRoom").onclick = makeRoom;
+$("enterAsCreator").onclick = () => { if (code) openChat(); };
+$("joinRoom").onclick = joinRoom;
+$("sendBtn").onclick = send;
+$("msg").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+$("leave").onclick = leave;
+</script>
+</body>
+</html>
